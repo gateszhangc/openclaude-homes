@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenClaude — runs anywhere, uses anything</title>
+  <meta name="description" content="OpenClaude is an open-source coding-agent CLI for cloud and local model providers. Use OpenAI-compatible APIs, Gemini, GitHub Models, Codex, Ollama, and more with one terminal-first workflow." />
+  <meta name="keywords" content="openclaude, claude, claude code, AI coding agent, CLI, open source, coding agent, OpenAI, Gemini, Ollama, developer tools, terminal AI, AI assistant" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://openclaude.gitlawb.com" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="OpenClaude — runs anywhere, uses anything" />
+  <meta property="og:description" content="OpenClaude is an open-source coding-agent CLI for cloud and local model providers." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://openclaude.gitlawb.com" />
+  <meta property="og:image" content="https://openclaude.gitlawb.com/og-image.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OpenClaude — runs anywhere, uses anything" />
+  <meta name="twitter:description" content="OpenClaude is an open-source coding-agent CLI for cloud and local model providers." />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%236366f1'/%3E%3Ctext x='16' y='19' font-family='Courier New,monospace' font-size='14' font-weight='bold' fill='white' text-anchor='middle'%3E%26gt%3B_%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#6366f1" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+/* ===================== Reset & Base ===================== */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-elevated: #1a1a2e;
+  --border: #1e1e32;
+  --text: #e2e2f0;
+  --text-muted: #8888aa;
+  --text-dim: #666688;
+  --accent: #818cf8;
+  --accent-hover: #6366f1;
+  --accent-glow: rgba(129, 140, 248, 0.15);
+  --accent-subtle: rgba(129, 140, 248, 0.08);
+  --gradient: linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #c084fc 100%);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --max-width: 1200px;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+a:hover {
+  color: var(--accent-hover);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===================== Container ===================== */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ===================== Navigation ===================== */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(10, 10, 15, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.nav-brand img,
+.nav-brand svg {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  background: var(--gradient);
+  color: #fff !important;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.nav-cta:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.mobile-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* ===================== Hero ===================== */
+.hero {
+  padding: 160px 0 100px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--accent-subtle);
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.hero-badge-dot {
+  width: 6px;
+  height: 6px;
+  background: #22c55e;
+  border-radius: 50%;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.hero h1 {
+  font-size: clamp(42px, 8vw, 72px);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 24px;
+  letter-spacing: -0.03em;
+}
+
+.hero h1 .gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: clamp(16px, 2.5vw, 20px);
+  color: var(--text-muted);
+  max-width: 640px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--gradient);
+  color: #fff !important;
+  box-shadow: 0 4px 24px var(--accent-glow);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px var(--accent-glow);
+  opacity: 0.95;
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  color: var(--text) !important;
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* ===================== Features Grid ===================== */
+.section {
+  padding: 100px 0;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 64px;
+}
+
+.section-tag {
+  display: inline-block;
+  padding: 4px 14px;
+  background: var(--accent-subtle);
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.section h2 {
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 700;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.section-desc {
+  color: var(--text-muted);
+  font-size: 17px;
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.feature-card:hover {
+  border-color: rgba(129, 140, 248, 0.3);
+  transform: translateY(-4px);
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--accent-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.feature-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.feature-card p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ===================== How It Works / Terminal ===================== */
+.terminal-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.terminal-dot.red { background: #ef4444; }
+.terminal-dot.yellow { background: #eab308; }
+.terminal-dot.green { background: #22c55e; }
+
+.terminal-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-left: 12px;
+}
+
+.terminal-body {
+  padding: 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text-muted);
+}
+
+.terminal-body .prompt {
+  color: var(--accent);
+}
+
+.terminal-body .output {
+  color: var(--text);
+}
+
+.terminal-body .comment {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.terminal-body .cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: var(--accent);
+  animation: blink 1s step-end infinite;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.terminal-typing {
+  overflow: hidden;
+  border-right: 2px solid var(--accent);
+  white-space: nowrap;
+  animation: typing 3s steps(40) 1s forwards, blink-caret 0.75s step-end infinite;
+  max-width: 0;
+  display: inline-block;
+}
+
+@keyframes typing {
+  from { max-width: 0; }
+  to { max-width: 100%; }
+}
+
+@keyframes blink-caret {
+  50% { border-color: transparent; }
+}
+
+/* ===================== Supported Providers / Table ===================== */
+.providers-section {
+  position: relative;
+}
+
+.providers-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.providers-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.providers-table thead {
+  background: var(--bg-elevated);
+}
+
+.providers-table th {
+  padding: 14px 20px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+
+.providers-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.providers-table tbody tr {
+  transition: background 0.2s;
+}
+
+.providers-table tbody tr:hover {
+  background: var(--accent-subtle);
+}
+
+.providers-table .provider-name {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ===================== Why Section ===================== */
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.why-item {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s;
+}
+
+.why-item:hover {
+  border-color: rgba(129, 140, 248, 0.2);
+}
+
+.why-check {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.why-content h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.why-content p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* ===================== Quick Start ===================== */
+.quickstart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.quickstart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.quickstart-card-header {
+  padding: 20px 24px 12px;
+  font-weight: 600;
+  font-size: 15px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quickstart-card-body {
+  padding: 20px 24px;
+}
+
+.quickstart-card code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 2;
+  color: var(--text);
+}
+
+.quickstart-card .command {
+  color: var(--accent);
+}
+
+.code-block {
+  background: var(--bg);
+  padding: 16px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+.code-block code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+  white-space: pre;
+}
+
+.code-block .comment {
+  color: #6b7280;
+}
+
+/* ===================== CTA ===================== */
+.cta-section {
+  text-align: center;
+  padding: 100px 0;
+  position: relative;
+}
+
+.cta-glow {
+  position: absolute;
+  bottom: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cta-section h2 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.cta-section p {
+  color: var(--text-muted);
+  font-size: 17px;
+  max-width: 500px;
+  margin: 0 auto 36px;
+  line-height: 1.7;
+}
+
+.cta-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ===================== Footer ===================== */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.footer-brand svg {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+.footer-copy {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+
+.footer-links a {
+  font-size: 13px;
+  color: var(--text-dim);
+  transition: color 0.2s;
+}
+.footer-links a:hover {
+  color: var(--text);
+}
+
+/* ===================== Stats Bar ===================== */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  max-width: 800px;
+  margin: 60px auto 0;
+}
+
+.stat-item {
+  background: var(--bg-card);
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+/* ===================== Theme ===================== */
+.color-scheme-toggle {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+.color-scheme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* ===================== Responsive ===================== */
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: rgba(10, 10, 15, 0.98);
+    backdrop-filter: blur(20px);
+    flex-direction: column;
+    padding: 20px 24px;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .mobile-toggle {
+    display: flex;
+  }
+
+  .hero {
+    padding: 120px 0 60px;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .why-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quickstart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .terminal-body {
+    font-size: 12px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .stats-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ===================== FAQ ===================== */
+.faq-list {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.faq-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.faq-question:hover {
+  background: var(--accent-subtle);
+}
+
+.faq-icon {
+  transition: transform 0.3s;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.faq-item.open .faq-icon {
+  transform: rotate(45deg);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+  padding: 0 24px;
+}
+
+.faq-item.open .faq-answer {
+  max-height: 300px;
+  padding: 0 24px 18px;
+}
+
+.faq-answer p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+  </style>
+
+  <!-- Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "OpenClaude",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Linux, Windows",
+    "description": "An open-source coding-agent CLI for cloud and local model providers.",
+    "url": "https://openclaude.gitlawb.com",
+    "license": "https://github.com/Gitlawb/openclaude/blob/main/LICENSE"
+  }
+  </script>
+</head>
+<body>
+
+<!-- ===================== Navigation ===================== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-brand">
+      <svg viewBox="0 0 512 512" width="28" height="28">
+        <defs>
+          <linearGradient id="nbg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#8b5cf6" />
+          </linearGradient>
+          <linearGradient id="nac" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a78bfa" />
+            <stop offset="100%" stop-color="#c4b5fd" />
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="100" fill="url(#nbg)"/>
+        <text x="256" y="200" font-family="'Courier New', monospace" font-size="100" font-weight="bold" fill="url(#nac)" text-anchor="middle">&gt;_</text>
+        <text x="256" y="340" font-family="'Courier New', monospace" font-size="60" font-weight="bold" fill="white" text-anchor="middle">{ }</text>
+        <circle cx="380" cy="380" r="20" fill="url(#nac)" opacity="0.8"/>
+      </svg>
+      OpenClaude
+    </a>
+
+    <button class="mobile-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+      ☰
+    </button>
+
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#providers">Providers</a></li>
+      <li><a href="#docs">Docs</a></li>
+      <li><a href="https://github.com/Gitlawb/openclaude" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://mirofish.my/" class="nav-cta" target="_blank" rel="noopener">Get Started →</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===================== Hero ===================== -->
+<section class="hero" id="hero">
+  <div class="hero-glow"></div>
+  <div class="container">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Open Source &bull; MIT Licensed &bull; v0.11.0
+    </div>
+
+    <h1>
+      <span class="gradient-text">runs anywhere.</span><br />
+      uses anything.
+    </h1>
+
+    <p class="hero-subtitle">
+      OpenClaude is an open-source coding-agent CLI for cloud and local model providers.
+      Use OpenAI-compatible APIs, Gemini, GitHub Models, Codex, Ollama, Atomic Chat,
+      and other supported backends while keeping one terminal-first workflow.
+    </p>
+
+    <div class="hero-actions">
+      <a href="https://mirofish.my/" class="btn btn-primary" target="_blank" rel="noopener">
+        Get Started →
+      </a>
+      <a href="https://github.com/Gitlawb/openclaude" class="btn btn-secondary" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-number">26.8K</div>
+        <div class="stat-label">GitHub Stars</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">8.5K</div>
+        <div class="stat-label">Forks</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">18</div>
+        <div class="stat-label">Releases</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">15+</div>
+        <div class="stat-label">Providers</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Why Section ===================== -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Why OpenClaude</span>
+      <h2>One CLI to rule them all</h2>
+      <p class="section-desc">
+        Stop switching between different AI tools. OpenClaude gives you a unified terminal-first workflow across every major model provider.
+      </p>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-item">
+        <div class="why-check">✓</div>
+        <div class="why-content">
+          <h4>Use one CLI everywhere</h4>
+          <p>Cloud APIs, local servers, and Apple Silicon inference — all from the same terminal interface.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-check">✓</div>
+        <div class="why-content">
+          <h4>Save provider profiles</h4>
+          <p>Use <code>/provider</code> inside the app for guided setup and saved profiles. Switch between providers in seconds.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-check">✓</div>
+        <div class="why-content">
+          <h4>OpenAI-compatible & more</h4>
+          <p>Works with OpenAI, OpenRouter, DeepSeek, Groq, Mistral, Gemini, GitHub Models, Codex, Ollama, and more.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-check">✓</div>
+        <div class="why-content">
+          <h4>Full coding-agent workflow</h4>
+          <p>bash, file tools, grep, glob, agents, tasks, MCP, web tools, and slash commands — all in one place.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-check">✓</div>
+        <div class="why-content">
+          <h4>VS Code extension included</h4>
+          <p>Launch integration, provider-aware control-center UI, and theme support out of the box.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-check">✓</div>
+        <div class="why-content">
+          <h4>Agent routing</h4>
+          <p>Route different agents to different models via settings — optimize cost or split work by model strength.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Terminal Demo ===================== -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Demo</span>
+      <h2>See it in action</h2>
+      <p class="section-desc">
+        One command to install. One command to start. Works everywhere.
+      </p>
+    </div>
+
+    <div class="terminal-wrapper">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span class="terminal-title">openclaude — ~/project</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="comment"># Install OpenClaude globally</span></div>
+        <div><span class="prompt">$</span> npm install -g @gitlawb/openclaude</div>
+        <br/>
+        <div><span class="comment"># Start the CLI</span></div>
+        <div><span class="prompt">$</span> openclaude</div>
+        <br/>
+        <div><span class="comment"># Set up a provider interactively</span></div>
+        <div><span class="prompt">&gt;</span> /provider</div>
+        <br/>
+        <div><span class="comment"># Or use OpenAI with env vars</span></div>
+        <div><span class="prompt">$</span> export CLAUDE_CODE_USE_OPENAI=1</div>
+        <div><span class="prompt">$</span> export OPENAI_API_KEY=sk-your-key-here</div>
+        <div><span class="prompt">$</span> export OPENAI_MODEL=gpt-4o</div>
+        <div><span class="prompt">$</span> openclaude<span class="cursor"></span></div>
+        <br/>
+        <div><span class="output">✓ OpenClaude v0.11.0 ready</span></div>
+        <div><span class="output">  Provider: OpenAI (gpt-4o)</span></div>
+        <div><span class="output">  Type your prompt or use /help for commands</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Features Grid ===================== -->
+<section class="section" id="features-detail">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">What Works</span>
+      <h2>Everything a coding agent needs</h2>
+      <p class="section-desc">
+        From tool-driven coding workflows to streaming responses and multi-step tool loops.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🛠</div>
+        <h3>Tool-Driven Workflows</h3>
+        <p>Bash, file read/write/edit, grep, glob, agents, tasks, MCP, and slash commands — all built in and ready to use.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Streaming Responses</h3>
+        <p>Real-time token output and tool progress. See your agent think and act as it works through complex tasks.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>Multi-Step Tool Loops</h3>
+        <p>Model calls, tool execution, and follow-up responses in continuous loops for complex problem-solving.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👁</div>
+        <h3>Vision Support</h3>
+        <p>URL and base64 image inputs for providers that support vision. Screenshots, diagrams, and more.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📁</div>
+        <h3>Provider Profiles</h3>
+        <p>Guided setup plus saved user-level provider profile support. Switch between providers in seconds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h3>Web Search & Fetch</h3>
+        <p>Built-in web search via DuckDuckGo or Firecrawl. Fetch and render web pages as markdown.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔌</div>
+        <h3>MCP Support</h3>
+        <p>Model Context Protocol integration for connecting external tools and services to your AI agent.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏃</div>
+        <h3>gRPC Server Mode</h3>
+        <p>Run OpenClaude as a headless gRPC service for integration into CI/CD pipelines and other applications.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <h3>VS Code Extension</h3>
+        <p>Launch integration, provider-aware control-center UI, and theme support for Visual Studio Code.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Providers ===================== -->
+<section class="section providers-section" id="providers">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Supported Providers</span>
+      <h2>Works with your favorite models</h2>
+      <p class="section-desc">
+        15+ providers supported out of the box, from cloud APIs to local inference.
+      </p>
+    </div>
+
+    <div class="providers-table-wrap">
+      <table class="providers-table">
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Setup Path</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="provider-name">OpenAI-compatible</td>
+            <td><code>/provider</code> or env vars</td>
+            <td>Works with OpenAI, OpenRouter, DeepSeek, Groq, Mistral, LM Studio, and other /v1 servers</td>
+          </tr>
+          <tr>
+            <td class="provider-name">Hicap</td>
+            <td><code>/provider</code> or env vars</td>
+            <td>Uses api-key auth, discovers models from unauthenticated /models</td>
+          </tr>
+          <tr>
+            <td class="provider-name">Gemini</td>
+            <td><code>/provider</code> or env vars</td>
+            <td>Supports API key authentication</td>
+          </tr>
+          <tr>
+            <td class="provider-name">GitHub Models</td>
+            <td><code>/onboard-github</code></td>
+            <td>Interactive onboarding with saved credentials</td>
+          </tr>
+          <tr>
+            <td class="provider-name">Codex OAuth</td>
+            <td><code>/provider</code></td>
+            <td>Opens ChatGPT sign-in in your browser, stores credentials securely</td>
+          </tr>
+          <tr>
+            <td class="provider-name">Codex</td>
+            <td><code>/provider</code></td>
+            <td>Uses existing Codex CLI auth, OpenClaude secure storage, or env credentials</td>
+          </tr>
+          <tr>
+            <td class="provider-name">Xiaomi MiMo</td>
+            <td><code>/provider</code> or env vars</td>
+            <td>OpenAI-compatible API at api.xiaomimimo.com/v1</td>
+          </tr>
+          <tr>
+            <td class="provider-name">Ollama</td>
+            <td><code>/provider</code> or env vars</td>
+            <td>Local inference with no API key needed</td>
+          </tr>
+          <tr>
+            <td class="provider-name">Atomic Chat</td>
+            <td><code>/provider</code>, env vars, or dev</td>
+            <td>Local Model Provider with auto-detection</td>
+          </tr>
+          <tr>
+            <td class="provider-name">Bedrock / Vertex / Foundry</td>
+            <td>env vars</td>
+            <td>Enterprise cloud provider integrations</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Quick Start ===================== -->
+<section class="section" id="docs">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Quick Start</span>
+      <h2>Get up and running in minutes</h2>
+      <p class="section-desc">
+        Choose your setup path — from zero config to full customization.
+      </p>
+    </div>
+
+    <div class="quickstart-grid">
+      <div class="quickstart-card">
+        <div class="quickstart-card-header">🚀 Fastest OpenAI Setup</div>
+        <div class="quickstart-card-body">
+          <div class="code-block">
+            <code><span class="comment"># macOS / Linux</span>
+<span class="command">export</span> CLAUDE_CODE_USE_OPENAI=1
+<span class="command">export</span> OPENAI_API_KEY=sk-your-key-here
+<span class="command">export</span> OPENAI_MODEL=gpt-4o
+openclaude</code>
+          </div>
+          <div class="code-block">
+            <code><span class="comment"># Windows PowerShell</span>
+<span class="command">$env</span>:CLAUDE_CODE_USE_OPENAI="1"
+<span class="command">$env</span>:OPENAI_API_KEY="sk-your-key-here"
+<span class="command">$env</span>:OPENAI_MODEL="gpt-4o"
+openclaude</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="quickstart-card">
+        <div class="quickstart-card-header">🦙 Fastest Ollama Setup</div>
+        <div class="quickstart-card-body">
+          <div class="code-block">
+            <code><span class="comment"># macOS / Linux</span>
+<span class="command">export</span> CLAUDE_CODE_USE_OPENAI=1
+<span class="command">export</span> OPENAI_BASE_URL=http://localhost:11434/v1
+<span class="command">export</span> OPENAI_MODEL=qwen2.5-coder:7b
+openclaude</code>
+          </div>
+          <div class="code-block">
+            <code><span class="comment"># Windows PowerShell</span>
+<span class="command">$env</span>:CLAUDE_CODE_USE_OPENAI="1"
+<span class="command">$env</span>:OPENAI_BASE_URL="http://localhost:11434/v1"
+<span class="command">$env</span>:OPENAI_MODEL="qwen2.5-coder:7b"
+openclaude</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">FAQ</span>
+      <h2>Frequently asked questions</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+          What is OpenClaude?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>OpenClaude is an open-source coding-agent CLI that works with cloud and local model providers. It originated from the Claude Code codebase and has been substantially modified to support multiple providers and open use. Use it with OpenAI, Gemini, GitHub Models, Ollama, and many other backends.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+          How is this different from Claude Code?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>OpenClaude is an independent community project not affiliated with Anthropic. While it originated from the Claude Code codebase, it has been substantially modified to support multiple model providers, agent routing, provider profiles, and an open development model.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+          Which providers are supported?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>OpenAI-compatible APIs (OpenAI, OpenRouter, DeepSeek, Groq, Mistral, LM Studio), Gemini, GitHub Models, Codex OAuth, Codex, Xiaomi MiMo, Ollama, Atomic Chat, Bedrock, Vertex, and Foundry. More providers are added regularly.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+          Is there a VS Code extension?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>Yes! The repository includes a VS Code extension at vscode-extension/openclaude-vscode for launch integration, provider-aware control-center UI, and theme support.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+          Can I run it as a server?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>Yes, OpenClaude can be run as a headless gRPC service, allowing integration into CI/CD pipelines, custom user interfaces, and other applications. Use <code>bun run dev:grpc</code> to start the server.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+          How do I contribute?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>Contributions are welcome! Use GitHub Discussions for Q&A and ideas, GitHub Issues for bugs and feature work. Run <code>bun run build &amp;&amp; bun run test:coverage &amp;&amp; bun run smoke</code> before opening a PR.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+          Is OpenClaude affiliated with Anthropic?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>No. OpenClaude is an independent community project and is not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic PBC.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CTA ===================== -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="container">
+    <h2>Ready to try OpenClaude?</h2>
+    <p>Install it globally with npm and start coding with AI in seconds. It's free and open source.</p>
+    <div class="cta-actions">
+      <a href="https://mirofish.my/" class="btn btn-primary" target="_blank" rel="noopener">
+        Get Started →
+      </a>
+      <a href="https://github.com/Gitlawb/openclaude" class="btn btn-secondary" target="_blank" rel="noopener">
+        View on GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Footer ===================== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <svg viewBox="0 0 512 512" width="20" height="20">
+        <defs>
+          <linearGradient id="fbg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#8b5cf6" />
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="100" fill="url(#fbg)"/>
+        <text x="256" y="220" font-family="'Courier New', monospace" font-size="100" font-weight="bold" fill="white" text-anchor="middle">&gt;_</text>
+        <text x="256" y="360" font-family="'Courier New', monospace" font-size="60" font-weight="bold" fill="rgba(255,255,255,0.7)" text-anchor="middle">{ }</text>
+      </svg>
+      OpenClaude
+    </div>
+
+    <p class="footer-copy">&copy; 2026 OpenClaude Community. MIT License.</p>
+
+    <ul class="footer-links">
+      <li><a href="https://github.com/Gitlawb/openclaude" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://github.com/Gitlawb/openclaude/blob/main/LICENSE" target="_blank" rel="noopener">License</a></li>
+      <li><a href="https://github.com/Gitlawb/openclaude/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
